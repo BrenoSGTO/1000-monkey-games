@@ -14,7 +14,7 @@ import {
   type FurStyle,
   type HandPos,
   type Mood,
-} from './monkeyart';
+} from '@monkey-slop/sdk';
 
 type Ctx = CanvasRenderingContext2D;
 

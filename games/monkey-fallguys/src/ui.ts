@@ -1,3 +1,4 @@
+import { escapeHtml } from '@monkey-slop/sdk';
 import type { PlayerProfile } from '@monkey-slop/sdk';
 
 export interface UiHandlers {
@@ -122,8 +123,4 @@ export class Ui {
     if (a) a.onclick = () => this.h.onAgain();
     this.over.querySelector<HTMLButtonElement>('#fg-menu')!.onclick = () => this.h.onMenu();
   }
-}
-
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }

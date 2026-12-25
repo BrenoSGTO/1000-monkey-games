@@ -2,7 +2,7 @@
  * monkeylook.ts — acessórios e estilos visuais dos macacos de "Os Símios: Vida na Árvore".
  * Somente apresentação; nada aqui afeta simulação, rede ou hitboxes.
  */
-import { makeFace, makeFurStyle, drawMonkey, drawMonkeyHead, type FurStyle, type Mood } from './monkeyart';
+import { makeFace, makeFurStyle, drawMonkey, drawMonkeyHead, type FurStyle, type Mood } from '@monkey-slop/sdk';
 import type { AccessoryId } from './types';
 
 type Ctx = CanvasRenderingContext2D;

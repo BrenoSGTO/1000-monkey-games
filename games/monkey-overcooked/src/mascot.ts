@@ -2,7 +2,7 @@
  * mascot.ts — dupla de macacos-chef animada no cabeçalho do menu.
  * Só decoração: roda apenas enquanto o menu está visível.
  */
-import { HANDS, drawMonkey, makeFace } from './monkeyart';
+import { HANDS, drawMonkey, makeFace } from '@monkey-slop/sdk';
 import { chefApron, chefHat, chefStyle } from './monkeylook';
 
 const canvas = document.getElementById('mo-mascot') as HTMLCanvasElement | null;

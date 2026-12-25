@@ -14,7 +14,7 @@ import {
   type Vehicle,
 } from './types';
 import type { CitySimulation } from './simulation';
-import { HANDS, drawMonkey, makeFace } from './monkeyart';
+import { HANDS, drawMonkey, makeFace } from '@monkey-slop/sdk';
 import {
   capAccessory,
   djPhonesAccessory,

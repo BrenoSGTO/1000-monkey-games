@@ -1,3 +1,4 @@
+import { escapeHtml } from '@monkey-slop/sdk';
 import type { PlayerProfile } from '@monkey-slop/sdk';
 import { WEAPON_ORDER, type Difficulty, type WeaponId } from './types';
 import { WEAPONS } from './weapons';
@@ -62,9 +63,6 @@ export interface OverInfo {
   canRematch: boolean;
   online: boolean;
 }
-
-const esc = (s: string): string =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 
 const CSS = `
 .mw-root{position:fixed;inset:0;pointer-events:none;font-family:'Segoe UI',system-ui,sans-serif;color:#f8fafc;z-index:50}
@@ -295,7 +293,7 @@ export class Ui {
     const s = this.screens.lobby;
     s.querySelector<HTMLElement>('#mw-lobby-code')!.textContent = code ?? '';
     s.querySelector<HTMLElement>('#mw-lobby-players')!.innerHTML = players
-      .map((p) => `<span class="mw-chip" style="border-color:${esc(p.color)};color:${esc(p.color)}">${p.isHost ? '👑' : '🐒'} ${esc(p.name)}${p.id === selfId ? ' (você)' : ''}</span>`)
+      .map((p) => `<span class="mw-chip" style="border-color:${escapeHtml(p.color)};color:${escapeHtml(p.color)}">${p.isHost ? '👑' : '🐒'} ${escapeHtml(p.name)}${p.id === selfId ? ' (você)' : ''}</span>`)
       .join('');
     const msg = s.querySelector<HTMLElement>('#mw-lobby-msg')!;
     const btn = s.querySelector<HTMLButtonElement>('[data-a="start"]')!;
@@ -327,10 +325,10 @@ export class Ui {
     s.innerHTML = `
       <div class="mw-card">
         <div style="font-size:60px">${i.color === '#94a3b8' ? '🤝' : '🏆'}</div>
-        <h2 class="mw-logo" style="font-size:34px;color:${esc(i.color)}">${esc(i.title)}</h2>
-        <p class="mw-sub" style="font-size:16px">${esc(i.sub)}</p>
+        <h2 class="mw-logo" style="font-size:34px;color:${escapeHtml(i.color)}">${escapeHtml(i.title)}</h2>
+        <p class="mw-sub" style="font-size:16px">${escapeHtml(i.sub)}</p>
         <table class="mw-table"><tr><th style="text-align:left">Time</th><th>Dano</th><th>Abates</th><th>Vivos</th></tr>
-        ${i.rows.map((r) => `<tr><td style="color:${esc(r.color)}">${esc(r.name)}</td><td>${r.damage}</td><td>${r.kills}</td><td>${r.alive}</td></tr>`).join('')}</table>
+        ${i.rows.map((r) => `<tr><td style="color:${escapeHtml(r.color)}">${escapeHtml(r.name)}</td><td>${r.damage}</td><td>${r.kills}</td><td>${r.alive}</td></tr>`).join('')}</table>
         <div style="display:flex;gap:10px;justify-content:center">
           <button class="mw-btn go" data-a="again" ${i.canRematch ? '' : 'disabled'}>${i.canRematch ? '🔁 REVANCHE' : '⏳ Aguardando host'}</button>
           <button class="mw-btn" data-a="menu">Menu</button>
@@ -472,7 +470,7 @@ export class Ui {
     if (this.last.turn !== tkey) {
       this.last.turn = tkey;
       turn.style.borderColor = s.teamColor;
-      turn.innerHTML = `<span style="color:${esc(s.teamColor)}">●</span> ${esc(s.teamName)} — ${esc(s.wormName)}`;
+      turn.innerHTML = `<span style="color:${escapeHtml(s.teamColor)}">●</span> ${escapeHtml(s.teamName)} — ${escapeHtml(s.wormName)}`;
     }
     const t = this.hud.querySelector<HTMLElement>('#mw-timer')!;
     const tt = String(Math.max(0, Math.ceil(s.timeLeft)));
@@ -497,7 +495,7 @@ export class Ui {
       s.teams
         .map(
           (tm) =>
-            `<div class="mw-team ${tm.current ? 'cur' : ''} ${tm.alive === 0 ? 'dead' : ''}" style="border-color:${esc(tm.color)}"><div style="display:flex;justify-content:space-between;gap:8px"><span style="color:${esc(tm.color)}">${esc(tm.name)}</span><span>🐒${tm.alive}/${tm.total}</span></div><div style="font-size:10px;color:#94a3b8;font-weight:700">${esc(tm.owner)}</div><div class="mw-bar"><i style="width:${Math.min(100, (tm.hp / (tm.total * 100)) * 100)}%;background:${esc(tm.color)}"></i></div></div>`,
+            `<div class="mw-team ${tm.current ? 'cur' : ''} ${tm.alive === 0 ? 'dead' : ''}" style="border-color:${escapeHtml(tm.color)}"><div style="display:flex;justify-content:space-between;gap:8px"><span style="color:${escapeHtml(tm.color)}">${escapeHtml(tm.name)}</span><span>🐒${tm.alive}/${tm.total}</span></div><div style="font-size:10px;color:#94a3b8;font-weight:700">${escapeHtml(tm.owner)}</div><div class="mw-bar"><i style="width:${Math.min(100, (tm.hp / (tm.total * 100)) * 100)}%;background:${escapeHtml(tm.color)}"></i></div></div>`,
         )
         .join(''),
     );

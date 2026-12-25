@@ -1,4 +1,4 @@
-import { mountMonkeyHud, type PlayerProfile } from '@monkey-slop/sdk';
+import { escapeHtml, mountMonkeyHud, type PlayerProfile } from '@monkey-slop/sdk';
 import { clickerAudio } from './audio';
 import { createControlsConfig } from './controls';
 import {
@@ -694,7 +694,7 @@ function showVersusResults(winnerName: string, elapsedSec: number, isMe: boolean
   resStats.innerHTML = entries
     .map(
       (e, idx) =>
-        `<div><strong>#${idx + 1} ${e.name}</strong> — ${formatBananas(e.bananas)} 🍌 (${formatBps(e.bps)}/s)</div>`,
+        `<div><strong>#${idx + 1} ${escapeHtml(e.name)}</strong> — ${formatBananas(e.bananas)} 🍌 (${formatBps(e.bps)}/s)</div>`,
     )
     .join('');
 
@@ -940,8 +940,8 @@ function updateHudTexts(): void {
           const pct = Math.min(100, (e.bananas / state.raceGoal) * 100);
           return `
             <div class="mc-race-row">
-              <span style="min-width:110px;font-weight:800;color:${e.color};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${e.name}</span>
-              <div class="mc-race-track"><div class="mc-race-fill" style="width:${pct.toFixed(1)}%;background:${e.color};"></div></div>
+              <span style="min-width:110px;font-weight:800;color:${escapeHtml(e.color)};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(e.name)}</span>
+              <div class="mc-race-track"><div class="mc-race-fill" style="width:${pct.toFixed(1)}%;background:${escapeHtml(e.color)};"></div></div>
               <span style="min-width:74px;text-align:right;font-weight:800;">${formatBananas(e.bananas)}</span>
             </div>
           `;

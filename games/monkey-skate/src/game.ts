@@ -1,4 +1,4 @@
-import { getGameScore, PeerRoom, reportGameScore, type MonkeyHudHandle } from '@monkey-slop/sdk';
+import { escapeHtml, getGameScore, PeerRoom, reportGameScore, type MonkeyHudHandle } from '@monkey-slop/sdk';
 import { skateAudio } from './audio-sfx';
 import {
   applyRagdollWiggle,
@@ -61,12 +61,6 @@ function pointToSegmentDist(
     cy,
     angle: Math.atan2(dy, dx),
   };
-}
-
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (ch) =>
-    ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '"' ? '&quot;' : '&#39;',
-  );
 }
 
 export interface HudDomRefs {

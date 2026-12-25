@@ -1,3 +1,4 @@
+import { escapeHtml } from '@monkey-slop/sdk';
 // Interface DOM: titulo, lobby online, pausa, resultados e botoes de toque.
 import { BOT_LEVEL_NAMES, CARS, CAR_ORDER, TEAM_COLORS, THEMES, THEME_ORDER } from './constants';
 import type { InputManager } from './input';
@@ -202,7 +203,7 @@ export class GameUi {
   showLobby(): void {
     this.mode = 'lobby';
     const o = this.onlineInfo;
-    const players = o.players.map((n) => `<span class="mr-pl">🐒 ${n}</span>`).join('') || '<span class="mr-help">Ninguém na sala ainda.</span>';
+    const players = o.players.map((n) => `<span class="mr-pl">🐒 ${escapeHtml(n)}</span>`).join('') || '<span class="mr-help">Ninguém na sala ainda.</span>';
     let body: string;
     if (!o.connected) {
       body = `<div class="mr-help" style="font-size:14px">1) Clique em <b>🐒 Co-op Online</b> (canto superior esquerdo).<br/>2) <b>Criar Sala</b> e mande o link/código para os amigos — ou digite um código e <b>Entrar</b>.<br/>3) O <b>host</b> escolhe o formato e clica em COMEÇAR. Vagas vazias viram bots!</div>`;
@@ -238,7 +239,7 @@ export class GameUi {
     const col = r.winner === null ? '#fde047' : TEAM_COLORS[r.winner].main;
     const rows = r.rows
       .map(
-        (x) => `<tr><td style="color:${TEAM_COLORS[x.team].main};font-weight:800;text-align:left">${x.bot ? '🤖' : '🐒'} ${x.name}</td><td>${x.goals}</td><td>${x.touches}</td><td>${x.pads}</td></tr>`,
+        (x) => `<tr><td style="color:${TEAM_COLORS[x.team].main};font-weight:800;text-align:left">${x.bot ? '🤖' : '🐒'} ${escapeHtml(x.name)}</td><td>${escapeHtml(x.goals)}</td><td>${escapeHtml(x.touches)}</td><td>${escapeHtml(x.pads)}</td></tr>`,
       )
       .join('');
     this.show(`

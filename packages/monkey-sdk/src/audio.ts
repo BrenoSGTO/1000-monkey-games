@@ -21,6 +21,12 @@ class MonkeyAudioEngine {
     } catch {
       this.muted = false;
     }
+    // O portal e o jogo no iframe têm motores separados: o mudo de um vale para o outro.
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', (e) => {
+        if (e.key === MUTE_KEY) this.muted = e.newValue === '1';
+      });
+    }
   }
 
   private ensureContext(): AudioContext | null {

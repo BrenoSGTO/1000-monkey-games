@@ -16,7 +16,8 @@
     "build:game": "node scripts/build-game.mjs",
     "preview": "npx vite preview --outDir dist --port 4173 --strictPort",
     "typecheck:sdk": "tsc --noEmit -p packages/monkey-sdk/tsconfig.json",
-    "typecheck:portal": "tsc --noEmit -p apps/portal/tsconfig.json"
+    "typecheck:portal": "tsc --noEmit -p apps/portal/tsconfig.json",
+    "test": "node --test \"packages/monkey-sdk/test/*.test.ts\""
   },
   "dependencies": {
     "@monkey-slop/sdk": "*",

@@ -1,5 +1,5 @@
 import { LEVELS } from './levels';
-import { HANDS, drawMonkey as paintMonkey, makeFace, type Face, type HandPos, type Mood } from './monkeyart';
+import { HANDS, drawMonkey as paintMonkey, makeFace, type Face, type HandPos, type Mood } from '@monkey-slop/sdk';
 import { paletteAccessory, paletteAccessoryHidesTuft, styleForPalette } from './monkeylook';
 import {
   MONKEY_PALETTES,

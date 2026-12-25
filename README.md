@@ -167,6 +167,9 @@ npm run dev:game -- monkey-skate
 # Typecheck + build de apenas um jogo
 npm run build:game -- monkey-skate
 
+# Testes do SDK (requer Node.js 22.18+)
+npm test
+
 # Rodar apenas o portal em modo dev
 npm run dev
 ```

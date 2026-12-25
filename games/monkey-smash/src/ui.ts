@@ -1,3 +1,4 @@
+import { escapeHtml } from '@monkey-slop/sdk';
 import { CHARS, MKI } from './fighters';
 import { STAGES } from './stages';
 import { drawFighter, newFighterFx } from './rig';
@@ -328,7 +329,7 @@ export class UI {
       const meta = document.createElement('div');
       meta.className = 'meta';
       const kindTxt = sl.kind === 'human' ? (online ? (i === this.online.mySlot ? 'Você' : 'Humano') : `Humano P${i + 1}`) : sl.kind === 'remote' ? 'Online' : sl.kind === 'bot' ? `CPU ${LEVELS[sl.level]}` : 'Vazio';
-      meta.innerHTML = `<div class="tag" style="color:${SLOT_COLORS[i]}">P${i + 1} · ${kindTxt}</div><div class="nm">${sl.kind === 'off' ? '—' : sl.kind === 'bot' || sl.kind === 'human' && !online ? CHARS[sl.char].name : `${sl.name} · ${CHARS[sl.char].name}`}</div>`;
+      meta.innerHTML = `<div class="tag" style="color:${SLOT_COLORS[i]}">P${i + 1} · ${kindTxt}</div><div class="nm">${sl.kind === 'off' ? '—' : sl.kind === 'bot' || sl.kind === 'human' && !online ? CHARS[sl.char].name : `${escapeHtml(sl.name)} · ${CHARS[sl.char].name}`}</div>`;
       row.appendChild(cv);
       row.appendChild(meta);
       if (sl.kind !== 'off') this.portraits.push({ cv, char: sl.char, mode: 'idle' });
@@ -543,7 +544,7 @@ export class UI {
       cv.width = 300;
       cv.height = 240;
       card.appendChild(cv);
-      card.insertAdjacentHTML('beforeend', `<b style="color:${SLOT_COLORS[r.slot]}">${r.place}º · ${r.name}</b>${CHARS[r.char].name}<br>KOs ${r.kos} · Quedas ${r.falls}<br>Dano causado ${Math.round(r.dealt)}%`);
+      card.insertAdjacentHTML('beforeend', `<b style="color:${SLOT_COLORS[r.slot]}">${r.place}º · ${escapeHtml(r.name)}</b>${CHARS[r.char].name}<br>KOs ${r.kos} · Quedas ${r.falls}<br>Dano causado ${Math.round(r.dealt)}%`);
       pod.appendChild(card);
       this.portraits.push({ cv, char: r.char, mode: r.slot === d.winner ? 'win' : 'lose' });
     }

@@ -1,5 +1,6 @@
 import './styles.css';
 import {
+  escapeHtml,
   getGameScore,
   monkeyAudio,
   mountMonkeyHud,
@@ -605,8 +606,8 @@ function renderLobbyPanel(): void {
       const wins = sessionWins.get(p.id) ?? 0;
       const isMe = p.id === room.localPlayer.id;
       return `
-        <span class="md-lobby-player" style="border-color:${p.color};color:${p.color};">
-          ${p.isHost ? '👑' : '🐒'} ${p.name}${isMe ? ' (Você)' : ''} • 🏆 ${wins}
+        <span class="md-lobby-player" style="border-color:${escapeHtml(p.color)};color:${escapeHtml(p.color)};">
+          ${p.isHost ? '👑' : '🐒'} ${escapeHtml(p.name)}${isMe ? ' (Você)' : ''} • 🏆 ${escapeHtml(wins)}
         </span>
       `;
     })
@@ -758,9 +759,9 @@ function renderRaceBoard(): void {
   raceBoard.innerHTML = entries
     .map(
       (e, i) => `
-    <div class="md-race-row" style="color:${e.color};">
-      <span>${i === 0 ? '👑 ' : ''}${e.name}${e.isLocal ? ' (Você)' : ''}</span>
-      <span>${Math.floor(e.pct)}% • 🏆${e.wins}</span>
+    <div class="md-race-row" style="color:${escapeHtml(e.color)};">
+      <span>${i === 0 ? '👑 ' : ''}${escapeHtml(e.name)}${e.isLocal ? ' (Você)' : ''}</span>
+      <span>${Math.floor(e.pct)}% • 🏆${escapeHtml(e.wins)}</span>
     </div>
   `,
     )

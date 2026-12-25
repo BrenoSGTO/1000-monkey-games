@@ -1,4 +1,4 @@
-import { getGameScore, monkeyAudio, type PlayerProfile } from '@monkey-slop/sdk';
+import { escapeHtml, getGameScore, monkeyAudio, type PlayerProfile } from '@monkey-slop/sdk';
 import { DAYS_PER_WEEK, MONKEY_COLORS, PING_PRESETS, TOOL_META, WEEKDAY_NAMES } from './constants';
 import { MAP_LIST } from './maps';
 import type { TrafficSimulation } from './simulation';
@@ -875,8 +875,8 @@ export class GameUI {
                   ? voters
                       .map(
                         (v) =>
-                          `<span class="mmw-voter-chip" style="color:${v.color};">🐒 ${
-                            v.id === localPlayerId ? 'Você' : v.name
+                          `<span class="mmw-voter-chip" style="color:${escapeHtml(v.color)};">🐒 ${
+                            v.id === localPlayerId ? 'Você' : escapeHtml(v.name)
                           }</span>`,
                       )
                       .join('')
@@ -945,9 +945,9 @@ export class GameUI {
                     const medal = computePlayerMedal(st, allStats);
                     const specials = st.lightsBuilt + st.roundaboutsBuilt + st.motorwaysBuilt;
                     return `
-                      <div class="mmw-stat-card" style="border-color:${st.color};">
+                      <div class="mmw-stat-card" style="border-color:${escapeHtml(st.color)};">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                          <span style="font-weight:900;color:${st.color};font-size:14px;">🐒 ${st.name}</span>
+                          <span style="font-weight:900;color:${escapeHtml(st.color)};font-size:14px;">🐒 ${escapeHtml(st.name)}</span>
                           <span class="mmw-badge" style="margin:0;">${medal}</span>
                         </div>
                         <div style="font-size:12px;color:#cbd5e1;">

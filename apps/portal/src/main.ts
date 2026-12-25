@@ -110,7 +110,10 @@ function renderGrid(): void {
 
   const filtered = filterGames();
   if (filtered.length === 0) {
-    grid.innerHTML = `<div class="empty-state">🐒 Nenhum macaco encontrado para "${searchTerm}". Tente outro filtro!</div>`;
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = `🐒 Nenhum macaco encontrado para "${searchTerm}". Tente outro filtro!`;
+    grid.replaceChildren(empty);
     return;
   }
 
@@ -281,7 +284,9 @@ async function init(): Promise<void> {
   };
 
   window.addEventListener('message', (event) => {
-    const data = event.data as { source?: string; type?: string };
+    const frame = document.getElementById('cabinet-frame') as HTMLIFrameElement;
+    if (event.source !== frame.contentWindow) return;
+    const data = event.data as { source?: string; type?: string } | null;
     if (data?.source === 'monkey-slop-game' && data.type === 'exit' && activeGame) {
       closeGame();
     }

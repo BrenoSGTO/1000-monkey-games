@@ -1,4 +1,4 @@
-import { getGameScore, monkeyAudio } from '@monkey-slop/sdk';
+import { escapeHtml, getGameScore, monkeyAudio } from '@monkey-slop/sdk';
 import {
   ATTACK_TIERS,
   ATTACK_TIER_ORDER,
@@ -490,7 +490,7 @@ export class TdUiController {
       if (this.giftTargetSelect.dataset.key !== optsKey) {
         this.giftTargetSelect.dataset.key = optsKey;
         this.giftTargetSelect.innerHTML = opts
-          .map((o) => `<option value="${o.value}">${o.label}</option>`)
+          .map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`)
           .join('');
         if (opts.some((o) => o.value === this.selectedGiftTarget)) {
           this.giftTargetSelect.value = this.selectedGiftTarget;
@@ -533,10 +533,10 @@ export class TdUiController {
         const badge = idx === 0 ? '👑' : `${idx + 1}.`;
         const extra =
           snap.gameMode === 'versus'
-            ? `❤️${p.lives} • 💥${p.pops}`
-            : `💥${p.pops}`;
+            ? `❤️${escapeHtml(p.lives)} • 💥${escapeHtml(p.pops)}`
+            : `💥${escapeHtml(p.pops)}`;
         return `<div class="td-lb-row ${!p.alive ? 'dead' : ''}">
-          <span style="color:${p.color};font-weight:800;">${badge} ${p.name}</span>
+          <span style="color:${escapeHtml(p.color)};font-weight:800;">${badge} ${escapeHtml(p.name)}</span>
           <span>${extra}</span>
         </div>`;
       })
@@ -636,7 +636,7 @@ export class TdUiController {
         : `💥 Estouros: ${t.pops}`;
     refs.ownerEl.innerHTML =
       snap.isOnline || snap.gameMode === 'local2p'
-        ? `👤 <strong style="color:${t.ownerColor}">${t.ownerName}</strong>`
+        ? `👤 <strong style="color:${escapeHtml(t.ownerColor)}">${escapeHtml(t.ownerName)}</strong>`
         : '🐵 Seu Macaco';
 
     if (t.buffedMultiplier > 1.01 && t.type !== 'fazenda') {
