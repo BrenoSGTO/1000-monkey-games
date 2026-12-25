@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { build } from 'vite';
@@ -9,6 +10,16 @@ async function main() {
 
   console.log('[build-all] Typechecking @monkey-slop/sdk...');
   runTypecheck(path.join(ROOT_DIR, 'packages', 'monkey-sdk', 'tsconfig.json'));
+
+  // No CI os testes barram o build (e o deploy). Localmente, use `npm test` (Node.js 22.18+).
+  if (process.env.CI) {
+    console.log('[build-all] Testing @monkey-slop/sdk...');
+    const tests = spawnSync(process.execPath, ['--test', 'packages/monkey-sdk/test/*.test.ts'], {
+      cwd: ROOT_DIR,
+      stdio: 'inherit',
+    });
+    if (tests.status !== 0) throw new Error('SDK tests failed');
+  }
 
   console.log('[build-all] Typechecking apps/portal...');
   runTypecheck(path.join(ROOT_DIR, 'apps', 'portal', 'tsconfig.json'));

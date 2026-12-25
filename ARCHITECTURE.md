@@ -13,6 +13,8 @@ Este documento define a arquitetura do monorepo **Click Macacos** e o contrato e
   - `monkeyAudio`: sons procedurais de macaco/slapstick (`banana`, `screech`, `boing`, `slap`, `explosion`, `fanfare`, `rage`, `click`, `coin`) com mute persistente.
   - `mountMonkeyHud`: barra flutuante no canto superior esquerdo com botão **"🍌 Click Macacos"**, botão de som, popover **Co-op Online** pronto para uso e toasts animados.
   - `reportGameScore` / `getGameScore`: recordes locais sincronizados com o portal.
+  - `escapeHtml`: obrigatório em todo campo vindo de outro jogador (`env.payload`) que vá para `innerHTML`. O SDK já limpa nome e cor da lista de jogadores e garante `senderId`, mas não valida o `payload`.
+  - `mulberry32` (RNG com semente) e o pintor procedural de macacos (`drawMonkey`, `makeFace`, `makeFurStyle`...).
 - **Dependências pré-instaladas na raiz** (disponíveis para qualquer jogo sem mexer no `package.json` raiz):
   - `vite`, `typescript`, `peerjs`, `planck-js` (Box2D 2D physics), `@monkey-slop/sdk`.
 
