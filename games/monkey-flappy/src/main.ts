@@ -6,6 +6,7 @@ import {
   PeerRoom,
   reportGameScore,
   type PlayerProfile,
+  escapeHtml,
 } from '@monkey-slop/sdk';
 import { flappyAudio } from './audio';
 import { createFlappyControlsConfig } from './controls';
@@ -1134,14 +1135,6 @@ function renderOverlay(): void {
     renderOverlay();
     renderTopHud();
   };
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }
 
 // Start

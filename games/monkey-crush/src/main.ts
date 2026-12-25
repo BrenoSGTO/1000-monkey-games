@@ -1,5 +1,6 @@
 import './styles.css';
 import {
+  escapeHtml,
   getGameScore,
   monkeyAudio,
   mountMonkeyHud,
@@ -764,7 +765,7 @@ class BananaCrushGame {
         const diff = this.score - this.rivalScore;
         const lead = diff >= 0 ? `Você na frente (+${diff})` : `${this.rivalName} liderando (+${-diff})`;
         this.hudRefs.mpBanner.innerHTML = `
-          <div>⚔️ Você vs ${this.rivalName}</div>
+          <div>⚔️ Você vs ${escapeHtml(this.rivalName)}</div>
           <div style="color:${diff >= 0 ? '#4ade80' : '#fda4af'}">${lead}</div>
         `;
       } else if (this.mode === 'coop-p2p') {
@@ -1531,7 +1532,7 @@ class BananaCrushGame {
       <h2>${won ? '🏆 VITÓRIA NO VERSUS!' : '🍌 DERROTA NO DUELO!'}</h2>
       <div style="margin:12px 0;font-size:16px;font-weight:800;color:#e2e8f0;">
         Você: <span style="color:#fde047">${this.score.toLocaleString('pt-BR')}</span> pts<br/>
-        ${this.rivalName}: <span style="color:#fb7185">${this.rivalScore.toLocaleString('pt-BR')}</span> pts
+        ${escapeHtml(this.rivalName)}: <span style="color:#fb7185">${escapeHtml(this.rivalScore.toLocaleString('pt-BR'))}</span> pts
       </div>
       <div class="mc-modal-actions" id="mc-v-btns"></div>
     `;

@@ -1,3 +1,4 @@
+import { escapeHtml } from '@monkey-slop/sdk';
 import { getTerrainName, TOWN_HALL_POS } from './map';
 import { renderMayorPortrait } from './monkeylook';
 import {
@@ -1284,8 +1285,8 @@ export class CityUi {
               .map(
                 (p, idx) => `
             <div class="msky-econ-row" style="align-items:center;padding:4px 0;border-bottom:1px solid #1e293b;">
-              <span style="color:${p.color};font-weight:800;">${idx === 0 ? '👑' : '🐒'} ${p.name}</span>
-              <span>🏗️ ${p.built} · 🛣️ ${p.roads}</span>
+              <span style="color:${escapeHtml(p.color)};font-weight:800;">${idx === 0 ? '👑' : '🐒'} ${escapeHtml(p.name)}</span>
+              <span>🏗️ ${escapeHtml(p.built)} · 🛣️ ${escapeHtml(p.roads)}</span>
             </div>`,
               )
               .join('');
@@ -1312,12 +1313,12 @@ export class CityUi {
     }
     for (const t of sim.tweets.slice(0, 10)) {
       parts.push(`
-        <div class="msky-tweet ${t.tone}">
+        <div class="msky-tweet ${escapeHtml(t.tone)}">
           <div class="msky-tweet-meta">
-            <span>${t.avatar} ${t.handle}</span>
-            <small style="color:#94a3b8">${t.timeLabel} · ❤️ ${t.likes}</small>
+            <span>${escapeHtml(t.avatar)} ${escapeHtml(t.handle)}</span>
+            <small style="color:#94a3b8">${escapeHtml(t.timeLabel)} · ❤️ ${escapeHtml(t.likes)}</small>
           </div>
-          <div>${t.text}</div>
+          <div>${escapeHtml(t.text)}</div>
         </div>
       `);
     }

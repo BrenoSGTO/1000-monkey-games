@@ -1,5 +1,6 @@
 import './styles.css';
 import {
+  escapeHtml,
   getGameScore,
   monkeyAudio,
   mountMonkeyHud,
@@ -433,7 +434,7 @@ function updateLiveHud(): void {
       .map(
         (r, idx) => `
         <div class="ms-race-row">
-          <span>${idx === 0 ? '👑' : `${idx + 1}.`} ${r.name} ${r.wins > 0 ? `(${r.wins}🏆)` : ''}</span>
+          <span>${idx === 0 ? '👑' : `${idx + 1}.`} ${escapeHtml(r.name)} ${r.wins > 0 ? `(${r.wins}🏆)` : ''}</span>
           <span style="color:${r.alive ? '#4ade80' : '#fb7185'}">${r.dist}m</span>
         </div>`,
       )
@@ -585,7 +586,7 @@ function renderOverlay(): void {
               .map(
                 (r, idx) => `
               <div class="ms-race-row">
-                <span>${idx + 1}. ${r.name} (${r.wins}🏆)</span>
+                <span>${idx + 1}. ${escapeHtml(r.name)} (${r.wins}🏆)</span>
                 <span style="color:${r.alive ? '#4ade80' : '#facc15'}">${r.dist}m ${r.alive ? '(Correndo!)' : ''}</span>
               </div>`,
               )

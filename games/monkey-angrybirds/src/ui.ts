@@ -1,3 +1,4 @@
+import { escapeHtml } from '@monkey-slop/sdk';
 import { MONKEY_SPECS, QUICK_TAUNTS, type QuickTaunt } from './constants';
 import { HANDCRAFTED_LEVELS } from './levels';
 import { getTotalStars, type SaveData } from './storage';
@@ -978,30 +979,13 @@ export class GameUi {
     this.resultDuelGrid.innerHTML = comparisons
       .map(
         (c) => `
-      <div class="ma-duel-card${c.isWinner ? ' leader' : ''}" style="border-color:${c.isWinner ? '#facc15' : c.color};">
-        <div class="ma-duel-name" style="color:${c.color};">${c.isWinner ? '👑 ' : ''}${this.escapeHtml(c.name)}</div>
-        <div class="ma-duel-score">${c.score.toLocaleString('pt-BR')} pts</div>
-        <div class="ma-duel-meta">${this.escapeHtml(c.statusLabel)}${c.shotsUsed !== undefined ? ` • ${c.shotsUsed} tiro(s)` : ''}</div>
+      <div class="ma-duel-card${c.isWinner ? ' leader' : ''}" style="border-color:${c.isWinner ? '#facc15' : escapeHtml(c.color)};">
+        <div class="ma-duel-name" style="color:${escapeHtml(c.color)};">${c.isWinner ? '👑 ' : ''}${escapeHtml(c.name)}</div>
+        <div class="ma-duel-score">${escapeHtml(c.score.toLocaleString('pt-BR'))} pts</div>
+        <div class="ma-duel-meta">${escapeHtml(c.statusLabel)}${c.shotsUsed !== undefined ? ` • ${escapeHtml(c.shotsUsed)} tiro(s)` : ''}</div>
       </div>`,
       )
       .join('');
-  }
-
-  private escapeHtml(str: string): string {
-    return str.replace(/[&<>"']/g, (ch) => {
-      switch (ch) {
-        case '&':
-          return '&amp;';
-        case '<':
-          return '&lt;';
-        case '>':
-          return '&gt;';
-        case '"':
-          return '&quot;';
-        default:
-          return '&#39;';
-      }
-    });
   }
 
   hideResult(): void {

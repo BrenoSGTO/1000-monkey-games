@@ -1,3 +1,4 @@
+import { escapeHtml } from '@monkey-slop/sdk';
 import { DRIVERS } from './drivers';
 import { getKartSprite } from './kartsprite';
 import { portraitCanvas } from './monkeyart';
@@ -120,7 +121,7 @@ export function setupHtml(s: Setup, lobby: LobbyInfo | null, takenOnline: Set<nu
       ? `<div class="mk-lobby">${
           lobby.connected
             ? `<b>Sala ${lobby.code ?? ''}</b> ${lobby.isHost ? '(você é o host 👑)' : '(aguardando o host)'}<br/>${lobby.players
-                .map((p) => `<span class="pp"><img src="${faceUrl(p.driver)}" alt=""/>${p.host ? '👑 ' : ''}${p.name}</span>`)
+                .map((p) => `<span class="pp"><img src="${faceUrl(p.driver)}" alt=""/>${p.host ? '👑 ' : ''}${escapeHtml(p.name)}</span>`)
                 .join('')}`
             : '🌐 Clique em <b>🐒 Co-op Online</b> (canto superior esquerdo) para criar ou entrar numa sala. Os CPUs completam o grid até 8 macacos!'
         }</div>`
@@ -170,7 +171,7 @@ export interface ResultRow {
 export function resultsHtml(rows: ResultRow[], trackName: string, gp: boolean, last: boolean, canAdvance: boolean, online: boolean, waitingText: string): string {
   const list = rows
     .map(
-      (r) => `<div class="r ${r.me ? 'me' : ''}"><span>${r.place}º</span><img src="${faceUrl(r.driver, r.place === 1 ? EXPR_HAPPY : EXPR_NORMAL)}" alt=""/><span>${r.name}</span><span class="tm">${r.place <= 8 && isFinite(r.time) ? fmtTime(r.time) : ''}</span><span class="pt">${gp ? `+${r.pts} (${r.total})` : ''}</span></div>`,
+      (r) => `<div class="r ${r.me ? 'me' : ''}"><span>${r.place}º</span><img src="${faceUrl(r.driver, r.place === 1 ? EXPR_HAPPY : EXPR_NORMAL)}" alt=""/><span>${escapeHtml(r.name)}</span><span class="tm">${r.place <= 8 && isFinite(r.time) ? fmtTime(r.time) : ''}</span><span class="pt">${gp ? `+${r.pts} (${r.total})` : ''}</span></div>`,
     )
     .join('');
   return `
@@ -196,12 +197,12 @@ export function podiumHtml(top: { driver: number; name: string; total: number }[
     .map((p, i) => {
       const idx = top.indexOf(p);
       void idx;
-      return `<div class="pl"><img src="${kartUrl(p.driver)}" alt=""/><div style="color:${i === 1 ? '#fde047' : '#fff'}">${p.name}</div><div style="font-size:13px;color:#a7f3d0">${p.total} pts</div><div class="blk" style="height:${heights[i]}px;background:${cols[i]};color:#422006">${medals[i]}</div></div>`;
+      return `<div class="pl"><img src="${kartUrl(p.driver)}" alt=""/><div style="color:${i === 1 ? '#fde047' : '#fff'}">${escapeHtml(p.name)}</div><div style="font-size:13px;color:#a7f3d0">${escapeHtml(p.total)} pts</div><div class="blk" style="height:${heights[i]}px;background:${cols[i]};color:#422006">${medals[i]}</div></div>`;
     })
     .join('');
   return `
   <div class="mk-screen">
-    <div class="mk-logo"><div class="l1" style="font-size:clamp(34px,7vw,64px)">BANANA DE OURO!</div><div class="l2">${top[0].name}: "${DRIVERS[top[0].driver].quotes.win}"</div></div>
+    <div class="mk-logo"><div class="l1" style="font-size:clamp(34px,7vw,64px)">BANANA DE OURO!</div><div class="l2">${escapeHtml(top[0].name)}: "${DRIVERS[top[0].driver].quotes.win}"</div></div>
     <div class="mk-podium">${blocks}</div>
     <div class="mk-menu"><button class="mk-btn green" data-act="menu" ${canMenu ? '' : 'disabled'}>Voltar ao menu</button></div>
   </div>`;

@@ -1,3 +1,4 @@
+import { escapeHtml } from '@monkey-slop/sdk';
 import { sfx } from './audio';
 import { SECURITY_CAMERAS, VENTS } from './map';
 import { drawMonkeyAvatar } from './renderer';
@@ -359,7 +360,7 @@ export class GameUI {
         (p) => `
       <div style="display:flex;align-items:center;gap:6px;background:#1e293b;padding:4px 8px;border-radius:10px;border:1px solid ${p.color.body};font-size:11px;font-weight:700;">
         <span style="width:10px;height:10px;border-radius:999px;background:${p.color.body};"></span>
-        <span>${p.isHost ? '👑 ' : ''}${this.esc(p.name)}</span>
+        <span>${p.isHost ? '👑 ' : ''}${escapeHtml(p.name)}</span>
         ${p.isBot ? '<span style="color:#94a3b8;font-size:10px;">(BOT)</span>' : ''}
       </div>
     `,
@@ -375,7 +376,7 @@ export class GameUI {
       <div style="margin-bottom:10px;">
         <div style="font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:4px;">Seu Apelido & Traje</div>
         <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <input id="ma-lobby-name" class="ma-input" style="flex:1;min-width:0;" maxlength="18" value="${this.esc(local.name)}" />
+          <input id="ma-lobby-name" class="ma-input" style="flex:1;min-width:0;" maxlength="18" value="${escapeHtml(local.name)}" />
           <button id="ma-lobby-name-ok" class="ma-btn" style="padding:6px 10px;">OK</button>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">${colorSwatches}</div>
@@ -644,7 +645,7 @@ export class GameUI {
           <button id="ma-ghost-close" class="ma-btn" style="padding:3px 7px;font-size:11px;">✖</button>
         </div>
         <div style="height:120px;overflow-y:auto;background:#020617;border-radius:8px;padding:6px;font-size:12px;">
-          ${ghostMsgs.map((m) => `<div style="margin-bottom:4px;"><b style="color:${m.senderColor}">${this.esc(m.senderName)}:</b> ${this.esc(m.text)}</div>`).join('') || '<div style="color:#64748b;">Só fantasmas veem este chat...</div>'}
+          ${ghostMsgs.map((m) => `<div style="margin-bottom:4px;"><b style="color:${escapeHtml(m.senderColor)}">${escapeHtml(m.senderName)}:</b> ${escapeHtml(m.text)}</div>`).join('') || '<div style="color:#64748b;">Só fantasmas veem este chat...</div>'}
         </div>
         <div style="display:flex;gap:6px;">
           <input id="ma-ghost-input" class="ma-input" style="flex:1;padding:6px;font-size:12px;" placeholder="Assombrar..." maxlength="80" />
@@ -704,10 +705,10 @@ export class GameUI {
               ? allies
                   .map(
                     (a) =>
-                      `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">${drawMonkeyAvatar(a.color, a.hat, 48)}<span style="font-size:12px;font-weight:800;color:#fca5a5;">${this.esc(a.name)}</span></div>`,
+                      `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">${drawMonkeyAvatar(a.color, a.hat, 48)}<span style="font-size:12px;font-weight:800;color:#fca5a5;">${escapeHtml(a.name)}</span></div>`,
                   )
                   .join('')
-              : `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">${drawMonkeyAvatar(local.color, local.hat, 52)}<span style="font-size:12px;font-weight:800;color:#7dd3fc;">${this.esc(local.name)}</span></div>`
+              : `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">${drawMonkeyAvatar(local.color, local.hat, 52)}<span style="font-size:12px;font-weight:800;color:#7dd3fc;">${escapeHtml(local.name)}</span></div>`
           }
         </div>
         <div style="font-size:12px;color:#94a3b8;">Começando em ${sec}s...</div>
@@ -763,7 +764,7 @@ export class GameUI {
             ${drawMonkeyAvatar(p.color, p.hat, 30)}
             <div style="min-width:0;">
               <div style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${local.role === 'impostor' && p.role === 'impostor' ? '#f87171' : '#f8fafc'};">
-                ${this.esc(p.name)} ${isReporter ? '📢' : ''} ${!p.alive ? '💀' : ''}
+                ${escapeHtml(p.name)} ${isReporter ? '📢' : ''} ${!p.alive ? '💀' : ''}
               </div>
               <div style="font-size:10px;color:${hasVoted ? '#4ade80' : '#94a3b8'};">
                 ${!p.alive ? 'Eliminado' : hasVoted ? '✓ VOTOU' : 'Pensando...'}
@@ -785,10 +786,10 @@ export class GameUI {
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
           <div>
             <div style="font-size:20px;font-weight:900;color:${meeting.reason === 'body' ? '#f87171' : '#facc15'};">
-              ${meeting.reason === 'body' ? `📢 CORPO REPORTADO! (${this.esc(meeting.victimName || 'Tripulante')})` : '🚨 REUNIÃO DE EMERGÊNCIA!'}
+              ${meeting.reason === 'body' ? `📢 CORPO REPORTADO! (${escapeHtml(meeting.victimName || 'Tripulante')})` : '🚨 REUNIÃO DE EMERGÊNCIA!'}
             </div>
             <div style="font-size:12px;color:#cbd5e1;">
-              Chamada por <b>${this.esc(meeting.callerName)}</b>${meeting.bodyRoomLabel ? ` em <b>${meeting.bodyRoomLabel}</b>` : ''}
+              Chamada por <b>${escapeHtml(meeting.callerName)}</b>${meeting.bodyRoomLabel ? ` em <b>${meeting.bodyRoomLabel}</b>` : ''}
             </div>
           </div>
           <div id="ma-meet-timer" style="background:#1e293b;border:2px solid #facc15;border-radius:12px;padding:6px 14px;font-size:16px;font-weight:900;color:#fde047;">
@@ -819,7 +820,7 @@ export class GameUI {
               ${quickPhrases
                 .map(
                   (q) =>
-                    `<button class="ma-btn" data-quick="${this.esc(q)}" style="padding:3px 7px;font-size:10px;">${q}</button>`,
+                    `<button class="ma-btn" data-quick="${escapeHtml(q)}" style="padding:3px 7px;font-size:10px;">${q}</button>`,
                 )
                 .join('')}
             </div>
@@ -890,10 +891,10 @@ export class GameUI {
       .filter((c) => !c.ghostOnly || !local.alive)
       .map((m) => {
         if (m.system) {
-          return `<div style="color:#fde047;font-style:italic;margin-bottom:5px;">⚡ ${this.esc(m.text)}</div>`;
+          return `<div style="color:#fde047;font-style:italic;margin-bottom:5px;">⚡ ${escapeHtml(m.text)}</div>`;
         }
         return `<div style="margin-bottom:5px;line-height:1.35;">
-          ${m.ghostOnly ? '<span style="color:#94a3b8;">[👻] </span>' : ''}<b style="color:${m.senderColor};">${this.esc(m.senderName)}:</b> <span style="color:#f1f5f9;">${this.esc(m.text)}</span>
+          ${m.ghostOnly ? '<span style="color:#94a3b8;">[👻] </span>' : ''}<b style="color:${escapeHtml(m.senderColor)};">${escapeHtml(m.senderName)}:</b> <span style="color:#f1f5f9;">${escapeHtml(m.text)}</span>
         </div>`;
       })
       .join('');
@@ -907,7 +908,7 @@ export class GameUI {
 
     const headline = ej.tieOrSkip
       ? 'Ninguém foi ejetado. (Empate / Pularam)'
-      : `${this.esc(ej.ejectedName)} foi ejetado...`;
+      : `${escapeHtml(ej.ejectedName)} foi ejetado...`;
     const subline =
       progress > 0.45
         ? ej.tieOrSkip
@@ -960,7 +961,7 @@ export class GameUI {
         <div style="font-size:30px;font-weight:900;color:${crewWon ? '#4ade80' : '#ef4444'};margin-bottom:6px;">
           ${crewWon ? 'VITÓRIA DOS TRIPULANTES!' : 'VITÓRIA DO IMPOSTOR!'}
         </div>
-        <div style="font-size:15px;color:#e2e8f0;margin-bottom:16px;">${this.esc(res.reason)}</div>
+        <div style="font-size:15px;color:#e2e8f0;margin-bottom:16px;">${escapeHtml(res.reason)}</div>
 
         <div style="background:rgba(15,23,42,0.8);border:1px solid #334155;border-radius:14px;padding:12px;margin-bottom:14px;">
           <div style="font-size:12px;font-weight:800;color:#94a3b8;margin-bottom:8px;">OS IMPOSTORES ERAM:</div>
@@ -968,7 +969,7 @@ export class GameUI {
             ${res.impostors
               .map(
                 (i) =>
-                  `<div style="padding:6px 12px;border-radius:10px;background:#1e293b;border:2px solid ${i.color};font-weight:900;color:#fca5a5;">😈 ${this.esc(i.name)}</div>`,
+                  `<div style="padding:6px 12px;border-radius:10px;background:#1e293b;border:2px solid ${i.color};font-weight:900;color:#fca5a5;">😈 ${escapeHtml(i.name)}</div>`,
               )
               .join('')}
           </div>
@@ -990,11 +991,4 @@ export class GameUI {
     if (btn) btn.onclick = () => this.handlers.onPlayAgain();
   }
 
-  private esc(s: string): string {
-    return s
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
 }
