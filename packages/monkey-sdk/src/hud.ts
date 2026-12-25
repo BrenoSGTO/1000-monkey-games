@@ -1,7 +1,7 @@
-import { monkeyAudio } from './audio';
-import { PeerRoom } from './peer-room';
-import type { PlayerProfile } from './types';
-import { mountControlsGuide, type ControlsGuideConfig, type ControlsGuideHandle } from './controls-guide';
+import { monkeyAudio } from './audio.ts';
+import { isRoomCancelled, PeerRoom } from './peer-room.ts';
+import type { PlayerProfile } from './types.ts';
+import { mountControlsGuide, type ControlsGuideConfig, type ControlsGuideHandle } from './controls-guide.ts';
 
 export interface MonkeyHudOptions<TMessage = unknown> {
   slug: string;
@@ -176,7 +176,7 @@ export function mountMonkeyHud<TMessage = unknown>(
 
   let panel: HTMLDivElement | null = null;
   let playersWrap: HTMLDivElement | null = null;
-  let statusLine: HTMLDivElement | null = null;
+  let unsubscribeRoom: (() => void) | null = null;
 
   const toastWrap = document.createElement('div');
   toastWrap.className = 'msdk-toast-wrap';
@@ -222,7 +222,7 @@ export function mountMonkeyHud<TMessage = unknown>(
     const hostBtn = panel.querySelector<HTMLButtonElement>('#msdk-host')!;
     const copyBtn = panel.querySelector<HTMLButtonElement>('#msdk-copy')!;
     const joinBtn = panel.querySelector<HTMLButtonElement>('#msdk-join')!;
-    statusLine = panel.querySelector<HTMLDivElement>('#msdk-status')!;
+    const statusLine = panel.querySelector<HTMLDivElement>('#msdk-status')!;
     playersWrap = panel.querySelector<HTMLDivElement>('#msdk-players')!;
 
     nameInput.value = room.localPlayer.name;
@@ -233,16 +233,30 @@ export function mountMonkeyHud<TMessage = unknown>(
       panel?.classList.toggle('open');
     };
 
+    // O painel segue a sala, inclusive quando o próprio jogo cria, entra ou sai dela.
+    unsubscribeRoom = room.subscribe((event, detail) => {
+      const inRoom = event === 'connected';
+      coopBtn.textContent = inRoom ? `🐒 Sala ${room.roomCode}` : '🐒 Co-op Online';
+      copyBtn.style.display = inRoom && room.localPlayer.isHost ? 'inline-flex' : 'none';
+      if (event === 'connected') {
+        statusLine.textContent = room.localPlayer.isHost
+          ? `Sala aberta! Codigo: ${room.roomCode}`
+          : `Conectado na sala ${room.roomCode}!`;
+      } else if (event === 'idle') {
+        statusLine.textContent = 'Offline (Modo Solo / Local)';
+      } else if (event === 'error') {
+        statusLine.textContent = `Erro: ${detail ?? 'falha na conexão'}`;
+      } else if (detail) {
+        statusLine.textContent = detail;
+      }
+    });
+
     hostBtn.onclick = async () => {
       try {
-        statusLine!.textContent = 'Criando sala P2P...';
         const code = await room.hostRoom(nameInput.value);
-        statusLine!.textContent = `Sala aberta! Codigo: ${code}`;
-        copyBtn.style.display = 'inline-flex';
-        coopBtn.textContent = `🐒 Sala ${code}`;
         toast(`Sala ${code} criada! Mande o link pros amigos!`, 'banana');
       } catch (err) {
-        statusLine!.textContent = `Erro: ${(err as Error).message}`;
+        if (!isRoomCancelled(err)) statusLine.textContent = `Erro: ${(err as Error).message}`;
       }
     };
 
@@ -261,13 +275,10 @@ export function mountMonkeyHud<TMessage = unknown>(
       const code = codeInput.value.trim();
       if (!code) return;
       try {
-        statusLine!.textContent = `Entrando na sala ${code.toUpperCase()}...`;
         await room.joinRoom(code, nameInput.value);
-        statusLine!.textContent = `Conectado na sala ${room.roomCode}!`;
-        coopBtn.textContent = `🐒 Sala ${room.roomCode}`;
         toast(`Conectado na macacada (${room.roomCode})!`, 'banana');
       } catch (err) {
-        statusLine!.textContent = `Erro: ${(err as Error).message}`;
+        if (!isRoomCancelled(err)) statusLine.textContent = `Erro: ${(err as Error).message}`;
       }
     };
 
@@ -278,12 +289,10 @@ export function mountMonkeyHud<TMessage = unknown>(
       void room
         .joinRoom(autoRoom, nameInput.value)
         .then(() => {
-          statusLine!.textContent = `Conectado na sala ${room.roomCode}!`;
-          coopBtn.textContent = `🐒 Sala ${room.roomCode}`;
           toast(`Entrou direto na sala ${room.roomCode}!`, 'banana');
         })
-        .catch(() => {
-          statusLine!.textContent = `Nao foi possivel entrar automaticamente em ${autoRoom}.`;
+        .catch((err) => {
+          if (!isRoomCancelled(err)) statusLine.textContent = `Nao foi possivel entrar automaticamente em ${autoRoom}.`;
         });
     }
   }
@@ -308,6 +317,7 @@ export function mountMonkeyHud<TMessage = unknown>(
     setPlayers,
     controls,
     destroy: () => {
+      unsubscribeRoom?.();
       controls?.destroy();
       bar.remove();
       panel?.remove();

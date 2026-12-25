@@ -7,11 +7,23 @@ export interface GameScoreRecord {
 
 const PREFIX = 'monkey-slop:score:';
 
+function finiteOr(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
 export function getGameScore(slug: string): GameScoreRecord {
   try {
     const raw = localStorage.getItem(`${PREFIX}${slug}`);
     if (raw) {
-      return JSON.parse(raw) as GameScoreRecord;
+      const saved = JSON.parse(raw) as Partial<GameScoreRecord> | null;
+      if (saved && typeof saved === 'object') {
+        return {
+          ...saved,
+          bestScore: finiteOr(saved.bestScore, 0),
+          plays: finiteOr(saved.plays, 0),
+          lastPlayedAt: typeof saved.lastPlayedAt === 'string' ? saved.lastPlayedAt : '',
+        };
+      }
     }
   } catch {
     // ignore storage errors
@@ -26,7 +38,7 @@ export function reportGameScore(
 ): GameScoreRecord {
   const prev = getGameScore(slug);
   const next: GameScoreRecord = {
-    bestScore: Math.max(prev.bestScore, Math.floor(score)),
+    bestScore: Math.max(prev.bestScore, Math.floor(finiteOr(score, 0))),
     plays: prev.plays + 1,
     lastPlayedAt: new Date().toISOString(),
     extra: extra ? { ...prev.extra, ...extra } : prev.extra,

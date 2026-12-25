@@ -10,7 +10,7 @@ import {
   matchCompletedRecipe,
   matchPotRecipe,
 } from './recipes';
-import { FIGURE_HEIGHT_UNITS, HANDS, drawMonkey, makeFace, type HandPos, type Mood } from './monkeyart';
+import { FIGURE_HEIGHT_UNITS, HANDS, drawMonkey, makeFace, type HandPos, type Mood } from '@monkey-slop/sdk';
 import { chefApron, chefHat, chefStyle } from './monkeylook';
 import type {
   ChefState,

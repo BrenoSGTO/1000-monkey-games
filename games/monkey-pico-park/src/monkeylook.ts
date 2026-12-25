@@ -3,7 +3,7 @@
  * Cada jogador (paletteIndex) tem pelagem + acessório próprios para ser
  * reconhecido num relance na torre de macacos. Só visual.
  */
-import { makeFurStyle, mixColor, type FurStyle } from './monkeyart';
+import { makeFurStyle, mixColor, type FurStyle } from '@monkey-slop/sdk';
 import { MONKEY_PALETTES } from './types';
 
 type Ctx = CanvasRenderingContext2D;

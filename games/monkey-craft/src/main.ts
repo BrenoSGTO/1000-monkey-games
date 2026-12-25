@@ -1,4 +1,4 @@
-import { PeerRoom, mountMonkeyHud, type PlayerProfile } from '@monkey-slop/sdk';
+import { PeerRoom, isRoomCancelled, mountMonkeyHud, type PlayerProfile } from '@monkey-slop/sdk';
 import { craftAudio } from './audio';
 import { createMonkeyCraftControls } from './controls';
 import { Game } from './game';
@@ -131,7 +131,7 @@ $('btn-host').onclick = async () => {
     const code = await room.hostRoom();
     hud.toast(`Sala ${code} aberta! Mande o link pros amigos 🐒`, 'banana');
   } catch (e) {
-    hud.toast(`Erro: ${(e as Error).message}`, 'chaos');
+    if (!isRoomCancelled(e)) hud.toast(`Erro: ${(e as Error).message}`, 'chaos');
   }
 };
 $('btn-join').onclick = async () => {
@@ -144,6 +144,7 @@ $('btn-join').onclick = async () => {
   try {
     await room.joinRoom(code);
   } catch (e) {
+    if (isRoomCancelled(e)) return;
     hud.toast(`Erro: ${(e as Error).message}`, 'chaos');
     if (g.state === 'loading') leaveGuest('Falha ao entrar.');
   }

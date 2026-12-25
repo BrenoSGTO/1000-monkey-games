@@ -1,4 +1,5 @@
-import { monkeyAudio } from './audio';
+import { monkeyAudio } from './audio.ts';
+import { escapeHtml } from './sanitize.ts';
 
 /**
  * Cartilha de Controles ilustrada (modal) compartilhada por todos os jogos.
@@ -246,10 +247,6 @@ function renderInput(input: ControlInput): string {
   return `<span class="mcg-ui">${escapeHtml(input.ui)}</span>`;
 }
 
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-}
-
 export function mountControlsGuide(config: ControlsGuideConfig): ControlsGuideHandle {
   ensureStyles();
   const seenKey = `monkey-slop:controls-seen:${config.slug}`;
@@ -309,22 +306,28 @@ export function mountControlsGuide(config: ControlsGuideConfig): ControlsGuideHa
   };
 
   // Captura no window: enquanto aberta, a cartilha "engole" o teclado para o jogo não reagir.
+  // Teclas que o jogo já viu descer precisam receber o keyup, senão ficam presas ao fechar.
+  const heldByGame = new Set<string>();
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'F1') {
       e.preventDefault();
       e.stopImmediatePropagation();
-      setOpen(!open);
+      if (!e.repeat) setOpen(!open);
       return;
     }
-    if (!open) return;
+    if (!open) {
+      heldByGame.add(e.code);
+      return;
+    }
     e.preventDefault();
     e.stopImmediatePropagation();
     if (e.key === 'Escape') { setOpen(false); return; }
     highlight(e, true);
   };
   const onKeyUp = (e: KeyboardEvent) => {
+    const held = heldByGame.delete(e.code);
     if (!open) return;
-    e.stopImmediatePropagation();
+    if (!held) e.stopImmediatePropagation();
     highlight(e, false);
   };
   window.addEventListener('keydown', onKeyDown, true);
@@ -336,10 +339,11 @@ export function mountControlsGuide(config: ControlsGuideConfig): ControlsGuideHa
   });
   backdrop.querySelector<HTMLButtonElement>('.mcg-close')!.onclick = () => setOpen(false);
 
+  let autoOpenTimer = 0;
   if (config.autoOpenFirstVisit !== false) {
     let seen = false;
     try { seen = localStorage.getItem(seenKey) === '1'; } catch { /* ignore */ }
-    if (!seen) window.setTimeout(() => setOpen(true), 400);
+    if (!seen) autoOpenTimer = window.setTimeout(() => setOpen(true), 400);
   }
 
   return {
@@ -348,6 +352,7 @@ export function mountControlsGuide(config: ControlsGuideConfig): ControlsGuideHa
     toggle: () => setOpen(!open),
     isOpen: () => open,
     destroy: () => {
+      window.clearTimeout(autoOpenTimer);
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('keyup', onKeyUp, true);
       backdrop.remove();

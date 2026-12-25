@@ -1,3 +1,4 @@
+import { escapeHtml } from '@monkey-slop/sdk';
 import {
   ACCESSORIES,
   CAREERS,
@@ -935,23 +936,6 @@ export class SimsUi {
       `;
     }
   }
-}
-
-function escapeHtml(str: string): string {
-  return str.replace(/[&<>"']/g, (c) => {
-    switch (c) {
-      case '&':
-        return '&amp;';
-      case '<':
-        return '&lt;';
-      case '>':
-        return '&gt;';
-      case '"':
-        return '&quot;';
-      default:
-        return '&#39;';
-    }
-  });
 }
 
 function escapeAttr(str: string): string {

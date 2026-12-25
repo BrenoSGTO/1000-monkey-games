@@ -13,7 +13,7 @@ import {
 } from './house';
 import type { GameSimulation } from './simulation';
 import type { FurnitureKind, MonkeySim, PlacedFurniture } from './types';
-import { FIGURE_HEIGHT_UNITS, HANDS, drawMonkey, makeFace, type Face, type HandPos, type Mood } from './monkeyart';
+import { FIGURE_HEIGHT_UNITS, HANDS, drawMonkey, makeFace, type Face, type HandPos, type Mood } from '@monkey-slop/sdk';
 import { accessoryHidesTuft, buildAccessory, styleForAppearance } from './monkeylook';
 
 export interface CameraState {
