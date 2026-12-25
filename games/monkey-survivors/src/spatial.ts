@@ -39,7 +39,8 @@ export class SpatialHash<T extends { x: number; y: number }> {
     arr.push(item);
   }
 
-  queryRadius(x: number, y: number, radius: number, out: T[]): T[] {
+  /** `limit` interrompe a busca quando quem chama só usa os primeiros resultados. */
+  queryRadius(x: number, y: number, radius: number, out: T[], limit = Infinity): T[] {
     out.length = 0;
     const minX = Math.floor((x - radius) / this.cellSize);
     const maxX = Math.floor((x + radius) / this.cellSize);
@@ -52,6 +53,7 @@ export class SpatialHash<T extends { x: number; y: number }> {
         if (!arr || arr.length === 0) continue;
         for (let i = 0; i < arr.length; i++) {
           out.push(arr[i]);
+          if (out.length >= limit) return out;
         }
       }
     }

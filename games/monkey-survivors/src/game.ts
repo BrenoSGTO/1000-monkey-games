@@ -243,6 +243,9 @@ export class MonkeySurvivorsGame {
   private uiRoot!: HTMLDivElement;
   private hudOverlay!: HTMLDivElement;
   private modalOverlay!: HTMLDivElement;
+  /** Partes do HUD montadas uma vez; `last` evita tocar no DOM quando nada mudou. */
+  private hudParts: Record<'xp' | 'time' | 'level' | 'kills' | 'coins' | 'pause' | 'slots', HTMLElement> | null = null;
+  private hudLast: Record<string, string> = {};
 
   constructor(canvas: HTMLCanvasElement, room: PeerRoom<NetMessage>, hud: MonkeyHudHandle) {
     this.canvas = canvas;
@@ -1746,9 +1749,8 @@ export class MonkeySurvivorsGame {
       let sepX = 0;
       let sepY = 0;
       if (!e.isBoss) {
-        const neighbors = this.enemyGrid.queryRadius(e.x, e.y, e.radius * 2.2, this.queryEnemiesBuf);
-        const maxCheck = Math.min(neighbors.length, 8);
-        for (let i = 0; i < maxCheck; i++) {
+        const neighbors = this.enemyGrid.queryRadius(e.x, e.y, e.radius * 2.2, this.queryEnemiesBuf, 8);
+        for (let i = 0; i < neighbors.length; i++) {
           const other = neighbors[i];
           if (other === e || !other.active) continue;
           const ox = e.x - other.x;
@@ -2780,7 +2782,10 @@ export class MonkeySurvivorsGame {
 
   private updatePlayingHud(): void {
     if (this.screen !== 'playing' && this.screen !== 'chest') {
-      this.hudOverlay.innerHTML = '';
+      if (this.hudParts) {
+        this.hudParts = null;
+        this.hudOverlay.innerHTML = '';
+      }
       return;
     }
 
@@ -2807,31 +2812,58 @@ export class MonkeySurvivorsGame {
           .join('')
       : '';
 
-    const pauseBtnHtml = !this.isMultiplayer()
-      ? `<button class="msv-btn" id="msv-pause-btn" style="padding:4px 10px;font-size:12px;">⏸</button>`
-      : '';
+    const parts = (this.hudParts ??= this.buildHud());
+    const changed = (key: string, value: string) => {
+      if (this.hudLast[key] === value) return false;
+      this.hudLast[key] = value;
+      return true;
+    };
+    const setText = (key: 'time' | 'level' | 'kills' | 'coins', value: string) => {
+      if (changed(key, value)) parts[key].textContent = value;
+    };
 
+    const xpWidth = `${xpPct.toFixed(1)}%`;
+    if (changed('xp', xpWidth)) parts.xp.style.width = xpWidth;
+    setText('time', `⏱ ${this.formatTime(this.elapsed)} / 15:00`);
+    setText('level', `Nv ${this.level}`);
+    setText('kills', `💀 ${this.totalKills}`);
+    setText('coins', `🪙 ${this.coinsEarned}`);
+    const pauseDisplay = this.isMultiplayer() ? 'none' : '';
+    if (changed('pause', pauseDisplay)) parts.pause.style.display = pauseDisplay;
+    const slotsHtml = weaponChips + passiveChips;
+    if (changed('slots', slotsHtml)) parts.slots.innerHTML = slotsHtml;
+  }
+
+  private buildHud(): NonNullable<MonkeySurvivorsGame['hudParts']> {
+    this.hudLast = {};
     this.hudOverlay.innerHTML = `
-      <div class="msv-xp-bar"><div class="msv-xp-fill" style="width:${xpPct.toFixed(1)}%"></div></div>
+      <div class="msv-xp-bar"><div class="msv-xp-fill" data-hud="xp"></div></div>
       <div class="msv-top-right">
         <div class="msv-stats-pill">
-          <span style="color:#fde047;">⏱ ${this.formatTime(this.elapsed)} / 15:00</span>
-          <span style="color:#4ade80;">Nv ${this.level}</span>
-          <span>💀 ${this.totalKills}</span>
-          <span style="color:#facc15;">🪙 ${this.coinsEarned}</span>
-          ${pauseBtnHtml}
+          <span data-hud="time" style="color:#fde047;"></span>
+          <span data-hud="level" style="color:#4ade80;"></span>
+          <span data-hud="kills"></span>
+          <span data-hud="coins" style="color:#facc15;"></span>
+          <button data-hud="pause" class="msv-btn" id="msv-pause-btn" style="padding:4px 10px;font-size:12px;">⏸</button>
         </div>
-        <div class="msv-slots">${weaponChips}${passiveChips}</div>
+        <div data-hud="slots" class="msv-slots"></div>
       </div>
     `;
-
-    const pauseBtn = this.hudOverlay.querySelector<HTMLButtonElement>('#msv-pause-btn');
-    if (pauseBtn) {
-      pauseBtn.onclick = () => {
-        this.screen = 'paused';
-        this.renderUi();
-      };
-    }
+    const get = (name: string) => this.hudOverlay.querySelector<HTMLElement>(`[data-hud="${name}"]`)!;
+    const pause = get('pause');
+    pause.onclick = () => {
+      this.screen = 'paused';
+      this.renderUi();
+    };
+    return {
+      xp: get('xp'),
+      time: get('time'),
+      level: get('level'),
+      kills: get('kills'),
+      coins: get('coins'),
+      pause,
+      slots: get('slots'),
+    };
   }
 
   private renderUi(): void {
